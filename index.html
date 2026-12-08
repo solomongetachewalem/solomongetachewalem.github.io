@@ -49,6 +49,7 @@
       "sameAs": [
         "https://orcid.org/0009-0009-4189-6943",
         "https://www.linkedin.com/in/solomon-getachew-alem-41710b41/",
+        "https://www.researchgate.net/profile/Solomon-Alem",
         "https://www.ipcrg.org/dr-solomon-getachew-alem"
       ]
     },
@@ -423,6 +424,124 @@ footer a { color: var(--muted); }
   .rows li { grid-template-columns: 1fr; gap: 2px; }
   .stats { gap: 10px; }
 }
+
+/* =====================================================================
+   Interaction layer: flip cards, press ripples, abstracts, progress bar
+   ===================================================================== */
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Scroll progress line under the header */
+.progress { position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: linear-gradient(90deg, var(--gold), #E9CF8F 60%, var(--gold)); transform: scaleX(0); transform-origin: left; pointer-events: none; }
+
+/* Press feedback on every control */
+.btn, .chip, .link-btn, .theme, .subtab, .flip-btn, .babs, .bproj, .flip-close, .abs-btn, .vbtn, .gitem, .citem, .side button { position: relative; overflow: hidden; -webkit-tap-highlight-color: transparent; }
+.btn, .chip, .theme, .flip-btn, .babs, .bproj, .flip-close, .abs-btn, .vbtn, .gitem, .citem { transition: transform .18s cubic-bezier(.2,.8,.2,1), background-color .2s, border-color .2s, color .2s, box-shadow .2s; }
+.btn:active, .chip:active, .flip-btn:active, .babs:active, .bproj:active, .flip-close:active, .abs-btn:active, .vbtn:active { transform: scale(.95); }
+.theme:active, .gitem:active, .citem:active { transform: scale(.98); }
+.link-btn:active { opacity: .7; }
+.ripple { position: absolute; border-radius: 50%; pointer-events: none; transform: translate(-50%, -50%) scale(0); background: currentColor; opacity: .22; animation: ripple .6s cubic-bezier(.2,.8,.2,1) forwards; }
+@keyframes ripple { to { transform: translate(-50%, -50%) scale(1); opacity: 0; } }
+
+/* Theme tiles: soft spotlight that follows the pointer */
+.theme::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 50%), color-mix(in srgb, var(--gold) 16%, transparent), transparent 70%); opacity: 0; transition: opacity .3s; }
+.theme:hover::after { opacity: 1; }
+.theme .ticon { transition: transform .35s cubic-bezier(.2,.8,.2,1), background-color .3s, color .3s; }
+.theme:hover .ticon { transform: rotate(-8deg) scale(1.08); background: var(--green); color: var(--gold); }
+.theme .count::after { content: " \2192"; display: inline-block; transition: transform .25s; }
+.theme:hover .count::after { transform: translateX(4px); }
+
+/* ---------- Flip cards ---------- */
+.flip { perspective: 1400px; min-height: 300px; transition: opacity .7s ease, transform .7s cubic-bezier(.2,.7,.2,1); }
+.fgrid .flip:nth-child(3n+2) { transition-delay: .1s; }
+.fgrid .flip:nth-child(3n) { transition-delay: .2s; }
+.flip-in { position: relative; display: grid; height: 100%; transform-style: preserve-3d; transform: rotateX(var(--rx, 0deg)) rotateY(calc(var(--ry, 0deg) + var(--turn, 0deg))); transition: transform .8s cubic-bezier(.2,.85,.25,1); }
+.flip.tilting .flip-in { transition: transform .25s ease-out; }
+.flip.is-open .flip-in { --turn: 180deg; }
+.face { grid-area: 1 / 1; position: relative; display: flex; flex-direction: column; border-radius: 6px; padding: 26px 26px 20px; -webkit-backface-visibility: hidden; backface-visibility: hidden; overflow: hidden; }
+.front { background: var(--surface); border: 1px solid var(--line); cursor: pointer; transition: border-color .25s, box-shadow .3s; }
+.front::before { content: ""; position: absolute; left: 0; top: 0; height: 3px; width: 100%; background: linear-gradient(90deg, var(--gold), #E9CF8F, var(--gold)); transform: scaleX(0); transform-origin: left; transition: transform .9s cubic-bezier(.2,.7,.2,1) .2s; }
+.flip.in .front::before, html:not(.js) .front::before { transform: none; }
+.front::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(320px circle at var(--mx, 50%) var(--my, 50%), color-mix(in srgb, var(--gold) 14%, transparent), transparent 70%); opacity: 0; transition: opacity .3s; }
+.flip:hover .front { border-color: var(--gold); box-shadow: 0 26px 46px -30px rgba(23,59,52,.55); }
+.flip:hover .front::after { opacity: 1; }
+.fnum { position: absolute; right: 20px; top: 14px; font-family: var(--serif); font-size: 3.2rem; line-height: 1; color: color-mix(in srgb, var(--gold) 34%, transparent); transition: color .3s, transform .4s cubic-bezier(.2,.8,.2,1); }
+.flip:hover .fnum { color: color-mix(in srgb, var(--gold) 70%, transparent); transform: translateY(-3px); }
+.front .fk { padding-right: 56px; }
+.front h3 { font-size: 1.24rem; line-height: 1.35; margin-bottom: 8px; }
+.flip-btn { margin-top: 18px; align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--line); background: var(--paper); color: var(--accent); border-radius: 999px; padding: 7px 15px; font-weight: 600; font-size: .88rem; cursor: pointer; position: static; }
+.flip-btn::after { content: ""; position: absolute; inset: 0; z-index: 1; }
+.flip-btn svg { transition: transform .5s cubic-bezier(.2,.8,.2,1); }
+.flip:hover .flip-btn { border-color: var(--gold); background: var(--green); color: #FFFFFF; }
+.flip:hover .flip-btn svg { transform: rotate(180deg); }
+
+.back { transform: rotateY(180deg); background: radial-gradient(130% 90% at 100% 0%, rgba(201,163,90,.22), transparent 55%), linear-gradient(160deg, var(--green-2), var(--green) 60%, #102A25); color: #E7EFEC; border: 1px solid rgba(201,163,90,.45); box-shadow: 0 30px 60px -34px rgba(10,30,26,.8); }
+.back::before { content: ""; position: absolute; right: -60px; bottom: -60px; width: 180px; height: 180px; border-radius: 50%; border: 1px solid rgba(201,163,90,.35); pointer-events: none; }
+.bk { font-size: .78rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--gold); margin: 0 0 8px; }
+.bfind { font-family: var(--serif); font-size: 1.04rem; line-height: 1.5; color: #FFFFFF; margin: 0 0 16px; }
+.blinks { list-style: none; padding: 0; margin: 0 0 14px; display: grid; gap: 8px; }
+.blinks li { display: flex; align-items: stretch; gap: 6px; }
+.blinks a { flex: 1; min-width: 0; display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 4px; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.12); color: #FFFFFF; text-decoration: none; font-weight: 600; font-size: .9rem; transition: background-color .2s, border-color .2s, transform .18s; }
+.blinks a i { font-style: normal; color: var(--gold); transition: transform .25s cubic-bezier(.2,.8,.2,1); }
+.blinks a:hover { background: rgba(255,255,255,.13); border-color: var(--gold); }
+.blinks a:hover i { transform: translate(3px, -3px); }
+.blinks a:active { transform: scale(.97); }
+.bpending { font-size: .9rem; color: #A9BDB7; font-style: italic; }
+.babs { flex: none; border: 1px solid rgba(201,163,90,.55); background: transparent; color: #EAD6A8; border-radius: 4px; padding: 0 11px; font-size: .82rem; font-weight: 600; cursor: pointer; }
+.babs:hover { background: var(--gold); color: #13251F; }
+.bfoot { margin-top: auto; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,.12); position: relative; }
+.bproj { border: 0; background: var(--gold); color: #13251F; border-radius: 999px; padding: 7px 16px; font-weight: 700; font-size: .88rem; cursor: pointer; }
+.bproj span { display: inline-block; transition: transform .25s; }
+.bproj:hover { background: #E2C27F; }
+.bproj:hover span { transform: translateX(4px); }
+.flip-close { width: 36px; height: 36px; border-radius: 50%; border: 1px solid rgba(255,255,255,.25); background: transparent; color: #FFFFFF; font-size: 1.2rem; line-height: 1; cursor: pointer; }
+.flip-close:hover { border-color: var(--gold); color: var(--gold); transform: rotate(-90deg); }
+.back :focus-visible { outline-color: var(--gold); }
+@media (max-width: 600px) { .face { padding: 22px 20px 18px; } .flip { min-height: 0; } }
+
+/* ---------- Abstracts in the publication list ---------- */
+.abs-btn { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); background: var(--surface); color: var(--accent); border-radius: 999px; padding: 3px 12px 3px 11px; font-weight: 600; font-size: .86rem; cursor: pointer; }
+.abs-btn:hover { border-color: var(--gold); }
+.abs-btn svg { transition: transform .35s cubic-bezier(.2,.8,.2,1); }
+.abs-btn[aria-expanded="true"] { background: var(--green); border-color: var(--green); color: #FFFFFF; }
+.abs-btn[aria-expanded="true"] svg { transform: rotate(180deg); }
+.pactions { align-items: center; }
+.abs { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .5s cubic-bezier(.2,.8,.2,1); }
+.abs.open { grid-template-rows: 1fr; }
+.abs > div { overflow: hidden; min-height: 0; }
+.abs-body { margin-top: 14px; padding: 20px 24px; border-left: 3px solid var(--gold); background: var(--surface); border-radius: 0 6px 6px 0; box-shadow: var(--shadow); opacity: 0; transform: translateY(-6px); transition: opacity .4s ease .1s, transform .45s cubic-bezier(.2,.8,.2,1) .1s; }
+.abs.open .abs-body { opacity: 1; transform: none; }
+.abs-body h5 { margin: 14px 0 3px; font-size: .76rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--gold-ink); }
+.abs-body h5:first-child { margin-top: 0; }
+.abs-body p { font-size: .96rem; line-height: 1.62; margin: 0 0 8px; max-width: 50rem; }
+.abs-body .lic { font-size: .82rem; color: var(--muted); margin: 12px 0 0; padding-top: 10px; border-top: 1px solid var(--line); }
+.pub { transition: background-color .8s; }
+.pub.flash { background: color-mix(in srgb, var(--gold) 14%, transparent); }
+.abs-all { border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 7px 15px; font-size: .9rem; font-weight: 600; color: var(--accent); cursor: pointer; display: inline-flex; gap: 8px; align-items: center; }
+.abs-all:hover { border-color: var(--gold); }
+.abs-all[aria-pressed="true"] { background: var(--green); border-color: var(--green); color: #FFFFFF; }
+
+/* Hero profile links with small badges */
+.hero-links .ic { width: 22px; height: 22px; border-radius: 50%; display: inline-grid; place-items: center; font-size: .66rem; font-weight: 700; letter-spacing: -.02em; border: 1px solid rgba(201,163,90,.6); color: var(--gold); transition: background-color .25s, color .25s, transform .3s cubic-bezier(.2,.8,.2,1); }
+.hero-links a:hover .ic { background: var(--gold); color: var(--green); transform: translateY(-2px) rotate(-6deg); }
+
+@media (prefers-reduced-motion: reduce) {
+  .flip-in, .flip.tilting .flip-in { transition: none; }
+  .abs, .abs-body { transition: none; }
+  .ripple { display: none; }
+}
+@media print {
+  .flip-in { transform: none !important; display: block; }
+  .face { backface-visibility: visible; transform: none; }
+  .back { display: none; }
+  .abs { grid-template-rows: 1fr; }
+}
+
+.fstat { margin: auto 0 0; padding-top: 18px; display: flex; align-items: baseline; gap: 12px; }
+.fstat b { font-family: var(--serif); font-weight: 500; font-size: 2.5rem; line-height: 1; color: var(--accent); white-space: nowrap; letter-spacing: -.01em; }
+.fstat > span { font-size: .88rem; line-height: 1.4; color: var(--muted); max-width: 15rem; }
+.flip:hover .fstat b { color: var(--gold-ink); }
+.fstat b { transition: color .3s; }
+.pub { scroll-margin-top: 120px; } @media (max-width: 860px) { .pub { scroll-margin-top: 150px; } }
 </style>
 </head>
 <body>
@@ -445,6 +564,7 @@ footer a { color: var(--muted); }
       <a href="#contact" data-nav="contact">Contact</a>
     </nav>
   </div>
+  <div class="progress" id="progress" aria-hidden="true"></div>
 </header>
 
 <main id="main">
@@ -466,9 +586,10 @@ footer a { color: var(--muted); }
           <a class="btn btn-ghost" href="#publications" data-nav="publications">Publications</a>
         </div>
         <div class="hero-links">
-          <a href="https://orcid.org/0009-0009-4189-6943" target="_blank" rel="noopener">ORCID</a>
-          <a href="https://www.linkedin.com/in/solomon-getachew-alem-41710b41/" target="_blank" rel="noopener">LinkedIn</a>
-          <a href="mailto:alemsol101@gmail.com">alemsol101@gmail.com</a>
+          <a href="https://orcid.org/0009-0009-4189-6943" target="_blank" rel="noopener"><span class="ic" aria-hidden="true">iD</span>ORCID</a>
+          <a href="https://www.researchgate.net/profile/Solomon-Alem/research" target="_blank" rel="noopener"><span class="ic" aria-hidden="true">RG</span>ResearchGate</a>
+          <a href="https://www.linkedin.com/in/solomon-getachew-alem-41710b41/" target="_blank" rel="noopener"><span class="ic" aria-hidden="true">in</span>LinkedIn</a>
+          <a href="mailto:alemsol101@gmail.com"><span class="ic" aria-hidden="true">@</span>alemsol101@gmail.com</a>
         </div>
       </div>
     </div>
@@ -539,43 +660,135 @@ footer a { color: var(--muted); }
 
     <div class="block" id="findings">
       <div class="sec-head"><h2>Selected studies</h2><button class="link-btn" type="button" data-nav="research">All research projects</button></div>
+      <p class="sec-note">Select a card to turn it over for the key finding, the published papers and their abstracts.</p>
       <div class="fgrid">
-        <article class="fcard">
-          <p class="fk">Cluster randomized evaluation, Amhara region, Ethiopia</p>
-          <h3>Group antenatal care at health-post level</h3>
-          <p class="frole">Lead analyst and first author</p>
-          <p class="fsrc"><a href="https://doi.org/10.1186/s40814-026-01864-0" target="_blank" rel="noopener">Pilot and Feasibility Studies, 2026</a><a href="https://doi.org/10.1101/2025.10.19.25338328" target="_blank" rel="noopener">medRxiv preprint, 2025</a><button class="link-btn" type="button" data-project="sub-ganc">View project</button></p>
+
+        <article class="flip" data-flip>
+          <div class="flip-in">
+            <div class="face front">
+              <span class="fnum" aria-hidden="true">01</span>
+              <p class="fk">Cluster randomized evaluation, Amhara region, Ethiopia</p>
+              <h3>Group antenatal care at health-post level</h3>
+              <p class="frole">Lead analyst and first author</p>
+              <p class="fstat"><b><span data-count="54">54</span></b><span>pregnant women in the qualitative pilot, across five health posts</span></p>
+              <button class="flip-btn" type="button" aria-expanded="false"><span class="sr">Group antenatal care at health-post level: </span>Turn over <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8M21 3v5h-5M21 12a9 9 0 0 1-15.5 6.2L3 16M3 21v-5h5"/></svg></button>
+            </div>
+            <div class="face back" inert>
+              <p class="bk">Key finding</p>
+              <p class="bfind">Group antenatal care proved feasible at health-post level: enough women enrolled early in pregnancy, they kept attending, and health extension workers facilitated the meetings well. A follow-up equity analysis found that the poorest mothers gained the most.</p>
+              <ul class="blinks">
+                <li><a href="https://doi.org/10.1186/s40814-026-01864-0" target="_blank" rel="noopener"><span>Pilot and Feasibility Studies, 2026</span><i aria-hidden="true">&#8599;</i></a><button class="babs" type="button" data-abstract="10.1186/s40814-026-01864-0">Abstract</button></li>
+                <li><a href="https://doi.org/10.1101/2025.10.19.25338328" target="_blank" rel="noopener"><span>medRxiv preprint, 2025</span><i aria-hidden="true">&#8599;</i></a><button class="babs" type="button" data-abstract="10.1101/2025.10.19.25338328">Abstract</button></li>
+              </ul>
+              <div class="bfoot"><button class="bproj" type="button" data-project="sub-ganc">View project <span aria-hidden="true">&rarr;</span></button><button class="flip-close" type="button" aria-label="Turn the card back">&#8634;</button></div>
+            </div>
+          </div>
         </article>
-        <article class="fcard">
-          <p class="fk">Pre-post and mixed-methods studies, Ada’a District, Ethiopia</p>
-          <h3>Family-led postnatal care model</h3>
-          <p class="frole">Co-Investigator</p>
-          <p class="fsrc"><a href="https://doi.org/10.1371/journal.pgph.0006487" target="_blank" rel="noopener">PLOS Global Public Health, 2026</a><a href="https://doi.org/10.1136/bmjph-2025-003548" target="_blank" rel="noopener">BMJ Public Health, 2026</a><button class="link-btn" type="button" data-project="sub-fpnc">View project</button></p>
+
+        <article class="flip" data-flip>
+          <div class="flip-in">
+            <div class="face front">
+              <span class="fnum" aria-hidden="true">02</span>
+              <p class="fk">Pre-post and mixed-methods studies, Ada’a District, Ethiopia</p>
+              <h3>Family-led postnatal care model</h3>
+              <p class="frole">Co-Investigator</p>
+              <p class="fstat"><b><span data-count="96" data-suffix="%">96%</span></b><span>of mothers had a postnatal check at 24–72 hours, up from 9%</span></p>
+              <button class="flip-btn" type="button" aria-expanded="false"><span class="sr">Family-led postnatal care model: </span>Turn over <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8M21 3v5h-5M21 12a9 9 0 0 1-15.5 6.2L3 16M3 21v-5h5"/></svg></button>
+            </div>
+            <div class="face back" inert>
+              <p class="bk">Key finding</p>
+              <p class="bfind">Postnatal checks between 24 and 72 hours after birth rose from 9% to 96% of mothers. Six months after project support ended, every health centre was still running the model and 97% of home-care kits still worked.</p>
+              <ul class="blinks">
+                <li><a href="https://doi.org/10.1371/journal.pgph.0006487" target="_blank" rel="noopener"><span>PLOS Global Public Health, 2026</span><i aria-hidden="true">&#8599;</i></a><button class="babs" type="button" data-abstract="10.1371/journal.pgph.0006487">Abstract</button></li>
+                <li><a href="https://doi.org/10.1136/bmjph-2025-003548" target="_blank" rel="noopener"><span>BMJ Public Health, 2026</span><i aria-hidden="true">&#8599;</i></a><button class="babs" type="button" data-abstract="10.1136/bmjph-2025-003548">Abstract</button></li>
+              </ul>
+              <div class="bfoot"><button class="bproj" type="button" data-project="sub-fpnc">View project <span aria-hidden="true">&rarr;</span></button><button class="flip-close" type="button" aria-label="Turn the card back">&#8634;</button></div>
+            </div>
+          </div>
         </article>
-        <article class="fcard">
-          <p class="fk">Cluster randomized trial, Ethiopia, Kenya and Nigeria</p>
-          <h3>Birth companion of choice during labour and birth</h3>
-          <p class="frole">Co-Investigator</p>
-          <p class="fsrc"><a href="https://doi.org/10.1101/2025.08.07.25333264" target="_blank" rel="noopener">medRxiv preprint, 2025</a><button class="link-btn" type="button" data-project="sub-bc">View project</button></p>
+
+        <article class="flip" data-flip>
+          <div class="flip-in">
+            <div class="face front">
+              <span class="fnum" aria-hidden="true">03</span>
+              <p class="fk">Cluster randomized trial, Ethiopia, Kenya and Nigeria</p>
+              <h3>Birth companion of choice during labour and birth</h3>
+              <p class="frole">Co-Investigator</p>
+              <p class="fstat"><b>+<span data-count="38">38</span> pts</b><span>more women accompanied by a birth companion in Ethiopia (preprint)</span></p>
+              <button class="flip-btn" type="button" aria-expanded="false"><span class="sr">Birth companion of choice: </span>Turn over <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8M21 3v5h-5M21 12a9 9 0 0 1-15.5 6.2L3 16M3 21v-5h5"/></svg></button>
+            </div>
+            <div class="face back" inert>
+              <p class="bk">Key finding</p>
+              <p class="bfind">After 12 months, the share of women accompanied by a companion through labour, birth and the postnatal period rose by 38 percentage points in the Ethiopian intervention facilities, with gains at sites in Kenya and Nigeria too (preprint).</p>
+              <ul class="blinks">
+                <li><a href="https://doi.org/10.1101/2025.08.07.25333264" target="_blank" rel="noopener"><span>medRxiv preprint, 2025</span><i aria-hidden="true">&#8599;</i></a><button class="babs" type="button" data-abstract="10.1101/2025.08.07.25333264">Abstract</button></li>
+              </ul>
+              <div class="bfoot"><button class="bproj" type="button" data-project="sub-bc">View project <span aria-hidden="true">&rarr;</span></button><button class="flip-close" type="button" aria-label="Turn the card back">&#8634;</button></div>
+            </div>
+          </div>
         </article>
-        <article class="fcard">
-          <p class="fk">Cluster analysis of survey data, seven European countries</p>
-          <h3>Digital health readiness among people with COPD</h3>
-          <p class="frole">First author and lead analyst</p>
-          <p class="fsrc"><a href="https://doi.org/10.3390/healthcare14020178" target="_blank" rel="noopener">Healthcare, 2026</a><button class="link-btn" type="button" data-project="proj-copd">View project</button></p>
+
+        <article class="flip" data-flip>
+          <div class="flip-in">
+            <div class="face front">
+              <span class="fnum" aria-hidden="true">04</span>
+              <p class="fk">Cluster analysis of survey data, seven European countries</p>
+              <h3>Digital health readiness among people with COPD</h3>
+              <p class="frole">First author and lead analyst</p>
+              <p class="fstat"><b><span data-count="84" data-suffix="%">84%</span></b><span>of the “enthusiastic” patient group intended to use digital health</span></p>
+              <button class="flip-btn" type="button" aria-expanded="false"><span class="sr">Digital health readiness among people with COPD: </span>Turn over <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8M21 3v5h-5M21 12a9 9 0 0 1-15.5 6.2L3 16M3 21v-5h5"/></svg></button>
+            </div>
+            <div class="face back" inert>
+              <p class="bk">Key finding</p>
+              <p class="bfind">Among 232 patients, two profiles emerged: a hesitant group and an enthusiastic group in which 84% intended to use digital health. Expecting the tools to be useful was the consistent driver of intention in both.</p>
+              <ul class="blinks">
+                <li><a href="https://doi.org/10.3390/healthcare14020178" target="_blank" rel="noopener"><span>Healthcare, 2026</span><i aria-hidden="true">&#8599;</i></a><button class="babs" type="button" data-abstract="10.3390/healthcare14020178">Abstract</button></li>
+              </ul>
+              <div class="bfoot"><button class="bproj" type="button" data-project="proj-copd">View project <span aria-hidden="true">&rarr;</span></button><button class="flip-close" type="button" aria-label="Turn the card back">&#8634;</button></div>
+            </div>
+          </div>
         </article>
-        <article class="fcard">
-          <p class="fk">Hospital-based study, Addis Ababa, Ethiopia</p>
-          <h3>Text-message reminders for diabetes medication adherence</h3>
-          <p class="frole">First author</p>
-          <p class="fsrc"><a href="https://doi.org/10.7717/peerj.18297" target="_blank" rel="noopener">PeerJ, 2024</a><button class="link-btn" type="button" data-project="proj-sms">View project</button></p>
+
+        <article class="flip" data-flip>
+          <div class="flip-in">
+            <div class="face front">
+              <span class="fnum" aria-hidden="true">05</span>
+              <p class="fk">Hospital-based study, Addis Ababa, Ethiopia</p>
+              <h3>Text-message reminders for diabetes medication adherence</h3>
+              <p class="frole">First author</p>
+              <p class="fstat"><b><span data-count="66" data-suffix="%">66%</span></b><span>of 333 adults with diabetes would use SMS medication reminders</span></p>
+              <button class="flip-btn" type="button" aria-expanded="false"><span class="sr">Text-message reminders for diabetes medication adherence: </span>Turn over <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8M21 3v5h-5M21 12a9 9 0 0 1-15.5 6.2L3 16M3 21v-5h5"/></svg></button>
+            </div>
+            <div class="face back" inert>
+              <p class="bk">Key finding</p>
+              <p class="bfind">Two-thirds (66%) of 333 adults with diabetes said they would use SMS reminders. Younger age, more education, oral medication and a preference for SMS were linked to higher intention.</p>
+              <ul class="blinks">
+                <li><a href="https://doi.org/10.7717/peerj.18297" target="_blank" rel="noopener"><span>PeerJ, 2024</span><i aria-hidden="true">&#8599;</i></a><button class="babs" type="button" data-abstract="10.7717/peerj.18297">Abstract</button></li>
+              </ul>
+              <div class="bfoot"><button class="bproj" type="button" data-project="proj-sms">View project <span aria-hidden="true">&rarr;</span></button><button class="flip-close" type="button" aria-label="Turn the card back">&#8634;</button></div>
+            </div>
+          </div>
         </article>
-        <article class="fcard">
-          <p class="fk">Trial with 12-month child follow-up, Addis Ababa, Ethiopia</p>
-          <h3>Antenatal balanced energy-protein targeting strategies</h3>
-          <p class="frole">Co-Investigator, ongoing</p>
-          <p class="fsrc"><button class="link-btn" type="button" data-project="proj-bep">View project</button></p>
+
+        <article class="flip" data-flip>
+          <div class="flip-in">
+            <div class="face front">
+              <span class="fnum" aria-hidden="true">06</span>
+              <p class="fk">Trial with 12-month child follow-up, Addis Ababa, Ethiopia</p>
+              <h3>Antenatal balanced energy-protein targeting strategies</h3>
+              <p class="frole">Co-Investigator, ongoing</p>
+              <p class="fstat"><b><span data-count="32">32</span></b><span>study nurses coordinated across 12 health facilities</span></p>
+              <button class="flip-btn" type="button" aria-expanded="false"><span class="sr">Antenatal balanced energy-protein targeting strategies: </span>Turn over <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8M21 3v5h-5M21 12a9 9 0 0 1-15.5 6.2L3 16M3 21v-5h5"/></svg></button>
+            </div>
+            <div class="face back" inert>
+              <p class="bk">In progress</p>
+              <p class="bfind">A trial across 12 health facilities testing how best to decide which pregnant women receive balanced energy-protein supplements, following their children to 12 months. I supervise field implementation with 32 study nurses and am developing the child growth analysis plan.</p>
+              <ul class="blinks"><li class="bpending"><span>Results will be shared here once published</span></li></ul>
+              <div class="bfoot"><button class="bproj" type="button" data-project="proj-bep">View project <span aria-hidden="true">&rarr;</span></button><button class="flip-close" type="button" aria-label="Turn the card back">&#8634;</button></div>
+            </div>
+          </div>
         </article>
+
       </div>
     </div>
 
@@ -826,14 +1039,14 @@ footer a { color: var(--muted); }
   <div class="container">
     <div class="page-head">
       <h2>Publications</h2>
-      <p>Peer-reviewed journal articles and preprints. Names in bold indicate my authorship.</p>
+      <p>Peer-reviewed journal articles and preprints. Names in bold indicate my authorship. Select <b>Abstract</b> under any paper to read it here.</p>
     </div>
-    <div class="stats" id="pubStats"></div>
     <div class="pub-tools">
       <div class="chips" id="pubFilters" role="group" aria-label="Filter publications">
         <button class="chip" type="button" data-p="all" aria-pressed="true">All articles</button>
         <button class="chip" type="button" data-p="first" aria-pressed="false">First author</button>
       </div>
+      <button class="abs-all" type="button" id="absAll" aria-pressed="false">Show all abstracts</button>
     </div>
     <div id="pubList"></div>
     <div class="block" id="preprintBlock">
@@ -841,7 +1054,7 @@ footer a { color: var(--muted); }
       <p class="note" style="margin:0 0 4px">Posted on preprint servers and not yet peer reviewed.</p>
       <ul class="pubs" id="preprintList"></ul>
     </div>
-    <p class="note">A complete, continuously updated record is available on <a href="https://orcid.org/0009-0009-4189-6943" target="_blank" rel="noopener">ORCID</a>.</p>
+    <p class="note">A complete, continuously updated record is available on <a href="https://orcid.org/0009-0009-4189-6943" target="_blank" rel="noopener">ORCID</a> and <a href="https://www.researchgate.net/profile/Solomon-Alem/research" target="_blank" rel="noopener">ResearchGate</a>. Abstracts are reproduced from the published articles and preprints under their Creative Commons (CC BY 4.0) licences, except where a summary is given.</p>
   </div>
 </section>
 
@@ -1071,6 +1284,7 @@ footer a { color: var(--muted); }
           <div><dt>Alternative email</dt><dd><a href="mailto:solomongaciph@gmail.com">solomongaciph@gmail.com</a></dd></div>
           <div><dt>Work email</dt><dd><a href="mailto:solomongetachew@addiscontinental.edu.et">solomongetachew@addiscontinental.edu.et</a></dd></div>
           <div><dt>ORCID</dt><dd><a href="https://orcid.org/0009-0009-4189-6943" target="_blank" rel="noopener">0009-0009-4189-6943</a></dd></div>
+          <div><dt>ResearchGate</dt><dd><a href="https://www.researchgate.net/profile/Solomon-Alem/research" target="_blank" rel="noopener">researchgate.net/profile/Solomon-Alem</a></dd></div>
           <div><dt>LinkedIn</dt><dd><a href="https://www.linkedin.com/in/solomon-getachew-alem-41710b41/" target="_blank" rel="noopener">solomon-getachew-alem</a></dd></div>
           <div><dt>IPCRG profile</dt><dd><a href="https://www.ipcrg.org/dr-solomon-getachew-alem" target="_blank" rel="noopener">ipcrg.org/dr-solomon-getachew-alem</a></dd></div>
         </dl>
@@ -1090,6 +1304,7 @@ footer a { color: var(--muted); }
       <a href="#blog" data-nav="blog">Blog</a>
       <a href="#activities" data-nav="activities">Activities</a>
       <a href="https://orcid.org/0009-0009-4189-6943" target="_blank" rel="noopener">ORCID</a>
+      <a href="https://www.researchgate.net/profile/Solomon-Alem/research" target="_blank" rel="noopener">ResearchGate</a>
       <a href="#contact" data-nav="contact">Contact</a>
     </nav>
   </div>
@@ -1227,6 +1442,232 @@ const PREPRINTS = [
    Photos and certificate images are built into this file (see IMG at
    the end of the page), so no separate image files are needed.
    ===================================================================== */
+/* =====================================================================
+   ABSTRACTS, keyed by DOI. Checked against PubMed and medRxiv in
+   December 2026. "lic" is the licence under which the text is shown;
+   "summary" means a short summary is shown instead of the abstract.
+   To add one: copy an entry, use the paper's DOI as the key, and put
+   each section as ["Heading", "Text"] ("" for no heading).
+   ===================================================================== */
+const ABSTRACTS = {
+ "10.1016/j.lanprc.2026.100210": {
+  "lic": "CC BY 4.0",
+  "src": "The Lancet Primary Care",
+  "sec": [
+   [
+    "Background",
+    "To obtain an overview of the global burden of type 1 diabetes, we estimated incidence, prevalence, mortality, and disability-adjusted life-years (DALYs) from 1990 to 2023 across sex-age groups, using the Global Burden of Diseases, Injuries, and Risk Factors Study (GBD) 2023 framework."
+   ],
+   [
+    "Methods",
+    "GBD 2023 assessed 204 countries and territories. The Cause of Death Ensemble model estimated deaths due to type 1 diabetes based on vital registration data from 135 countries. A new Bayesian meta-regression modelling tool (DisMod-AT) was used to estimate incidence and prevalence, incorporating sources from 67 countries. Using mortality, the prevalence of sequelae, standard life expectancy, and disability weights, we calculated years of life lost (YLLs) and years lived with disability (YLDs) and summed them to obtain DALYs."
+   ],
+   [
+    "Findings",
+    "A total of 8·56 million (95% uncertainty interval [UI] 7·36–10·0) people were living with type 1 diabetes in 2023, of whom 3·58 million (3·21–4·05) lived in high-income countries. More than half of the new cases were in individuals aged 20 years and older. Age-standardised incidence increased by 75·6% (28·5–171·1) in the high-income super-region from 1990 to 2023, with non-significant rises of 17–58% in four additional super-regions: north Africa and the Middle East; sub-Saharan Africa; southeast Asia, east Asia and Oceania; and central Europe, eastern Europe and central Asia. Over the same period, global age-standardised mortality decreased by 28·2% (4·6–43·2), with significant declines of 28–47% in four super-regions. In individuals younger than 20 years, mortality decreased by 33·7% (6·3–49·8), the YLL rate decreased by 34·4% (6·3–50·5), the YLD rate increased by 66·2% (5·2–225·7), and the DALY rate decreased by 30·4% (4·0–46·0). All metrics varied widely across geographies."
+   ],
+   [
+    "Interpretation",
+    "The number of people with type 1 diabetes increased across age groups and super-regions, in large part due to decreasing mortality. Higher prevalence and improved survival have increased YLDs in individuals younger than 20 years, posing a new challenge to the provision of quality care for all. Although more local data sources are needed to improve estimate precision, our granular findings across time, geography, and age help inform country-level policies to mitigate disease burden and reduce inequities. The increasing incidence requires further aetiological investigation."
+   ],
+   [
+    "Funding",
+    "Gates Foundation."
+   ]
+  ]
+ },
+ "10.1038/s41591-026-04729-4": {
+  "lic": "summary",
+  "src": "Nature Medicine",
+  "sec": [
+   [
+    "Summary",
+    "Using the Global Burden of Disease framework, this study estimated cervical cancer incidence, deaths and DALYs for 204 countries and territories from 1990 to 2023 and forecast them to 2050. Globally in 2023 there were an estimated 887,000 new cases, 369,000 deaths and 13.3 million DALYs. Age-standardised incidence and mortality were more than four and seven times higher, respectively, in low-income than in high-income countries. Between 1990 and 2023, the global age-standardised incidence rate barely changed, while the mortality rate fell by about 17.5%. All of the burden was attributable to human papillomavirus infection, with tobacco use contributing about 6%. Although age-standardised rates are forecast to fall slightly by 2050, absolute numbers of cases and deaths are expected to rise by about 20% and 39%, with the highest rates remaining in low-income countries."
+   ]
+  ]
+ },
+ "10.1371/journal.pgph.0006487": {
+  "lic": "CC BY 4.0",
+  "src": "PLOS Global Public Health",
+  "sec": [
+   [
+    "",
+    "Postnatal care is crucial for assessing the health of both mother and newborn, yet its coverage remains low in Ethiopia. Timely, high-quality postnatal care, especially within the first week after birth, is essential to reduce maternal and neonatal mortality rates. Family-led postnatal care is an innovative model for reaching postnatal mothers and newborns during the first week of life. Leveraging self-care principles, mothers, with the support from family, perform daily postnatal health checks on themselves and their newborns. This study evaluated the effect of a family-led postnatal assessment intervention on coverage of postnatal checks within seven days of birth."
+   ],
+   [
+    "",
+    "This study used pre- and post-intervention cross-sectional surveys in four health centers. Eligible postnatal mothers who gave birth in the study health centers were interviewed pre- (November 2022–Jan 2023) and post-intervention (February to April 2023) using a structured questionnaire. Bivariate tests and descriptive analyses were used to assess changes in postnatal check coverage over time."
+   ],
+   [
+    "",
+    "Surveys were completed with a total of 119 mother pre-intervention and 110 mother post-intervention. In the pre-intervention period, nine percent (11/119) mothers and 11% (13/119) newborns had a postnatal check between 24 and 72 hours after birth, whereas during the post-intervention period this increased to 96% (105/110) mothers and 96% (105/110) newborns (P < 0.0001). There was a similar increase in the proportion of mothers and newborns having postnatal checks between 73 hours and 7 days (3% vs. 96%, P < 0.0001). Compared to pre-intervention, a larger proportion of mothers detected a maternal danger sign during the post-intervention period (6.7% vs 18.2%, P < 0.008)."
+   ],
+   [
+    "",
+    "Family-led postnatal care is a promising self-care model that increased postnatal checks for mothers and newborns who would not otherwise have received care. Evaluating this model in other settings with more rigorous design is recommended. ClinicalTrials.gov (NCT05563974), first posted on 3rd October 2022."
+   ]
+  ]
+ },
+ "10.1186/s40814-026-01864-0": {
+  "lic": "CC BY 4.0",
+  "src": "Pilot and Feasibility Studies",
+  "sec": [
+   [
+    "Background",
+    "Group antenatal care (G-ANC) is an alternative model of antenatal care that incorporates clinical assessment and care, participatory learning, and peer support. It gives expectant mothers the opportunity to discuss and share experiences with a group of women of similar gestational age throughout the pregnancy. This pilot study aimed to explore the feasibility of introducing a six-meeting G-ANC model in health posts, the most basic level of the health system in Ethiopia."
+   ],
+   [
+    "Methods",
+    "A qualitative study of G-ANC was conducted at five purposively selected health posts in two zones in the Amhara region of Ethiopia, involving 54 pregnant women aged 15 years and older with a gestational age of less than 20 weeks. Trained research staff moderated 13 in-depth and 7 key informant interviews that were conducted after the second of the six G-ANC meetings. All interviews and discussions were recorded with consent from participants. Transcribed interviews were translated and thematically analyzed using a framework with open code qualitative data analysis software aiding in data sorting, categorization, and coding."
+   ],
+   [
+    "Results",
+    "An adequate number of pregnant women were identified early in pregnancy and recruited to form G-ANC groups for this study. Pregnant women were willing to be enrolled and participate in G-ANC meetings and indicated interest in attending future meetings. Health extension workers (HEWs) demonstrated the ability to facilitate G-ANC meetings effectively."
+   ],
+   [
+    "Conclusion",
+    "Introduction of G-ANC at the health post level appears feasible. None of the major anticipated feasibility challenges, adequate enrollment of eligible women, women's willingness to participate in successive meetings, and HEW capacity to facilitate, were encountered. Existing community structures were instrumental in achieving adequate enrollment. The training and G-ANC meeting guides enabled HEWs to effectively facilitate the meetings. Preliminary results from this pilot study informed the design of a stepped-wedge cluster randomized trial to evaluate the acceptability and effectiveness of G-ANC at the health post level on increased coverage of antenatal care and facility-based delivery."
+   ]
+  ]
+ },
+ "10.1136/bmjph-2025-003548": {
+  "lic": "CC BY 4.0",
+  "src": "BMJ Public Health",
+  "sec": [
+   [
+    "Introduction",
+    "Family-led postnatal care is a self-care innovation designed to support mothers and newborns during the first week after birth. In the model, midwives invited family members to attend discharge counselling and demonstration on how to assess the mother and newborn using pictorial checklist. Families were provided with the checklist and guidance on retrieving a home care kit containing a blood pressure monitor, thermometer and health-education booklet from a volunteer community custodian. Families used the checklist and kit at home to assess the health of the mother and newborn for 6 days and then returned the completed checklist and kit to the custodian. This study aimed to assess the feasibility, acceptability and sustainability of the family-led postnatal care model."
+   ],
+   [
+    "Methods",
+    "An explanatory sequential mixed-method design was conducted in post-intervention between February and April 2023 in four health centres and their catchment areas in Ada'a District, Oromia, Ethiopia. The study drew on a cross-sectional survey, review of facility registers and implementation checklists, and qualitative interviews. The quantitative component included 110 women who had recently given birth. The qualitative component included interviews with postpartum women, husbands/partners, family members, midwives/nurses, health extension workers, home care kit custodians and health managers (n=88). Descriptive analysis using frequency and proportion was computed. Qualitative data were analysed using reflexive thematic analysis."
+   ],
+   [
+    "Results",
+    "Participants at facility and community levels felt that family-led postnatal care was feasible and acceptable due to the easy-to-use materials for varied literacy levels, its influence on spouses/partners and families to support mothers, and its empowerment of women to recognise signs that require care-seeking. All health centres continued the family-led postnatal care model, and 97% of kits were functional 6 months after the end of project support."
+   ],
+   [
+    "Conclusions",
+    "Our results indicate that family-led postnatal care is a promising approach that can be tested in other settings."
+   ],
+   [
+    "Trial registration number",
+    "NCT05563974."
+   ]
+  ]
+ },
+ "10.3390/healthcare14020178": {
+  "lic": "CC BY 4.0",
+  "src": "Healthcare",
+  "sec": [
+   [
+    "Background",
+    "Chronic obstructive pulmonary disease (COPD) increasingly strains European health systems amid population ageing. Digital health interventions (DHIs) can reduce hospitalizations and support self-management, yet older patients hesitate to adopt them. Tailored interventions require understanding patient profiles. This study aimed to identify clusters by intention to use DHIs."
+   ],
+   [
+    "Methods",
+    "Between July 2024 and February 2025, 232 COPD patients (mean age 65; 61% female) across seven European countries completed surveys covering sociodemographic and Unified Theory of Technology Acceptance (UTAUT) constructs. Intention to use DHIs was categorized as positive, neutral, or negative. Weighted UTAUT scores were clustered using Gower distance and Partitioning Around Medoids. Associations were visualized with multiple correspondence analysis and heat maps; differences were tested with the chi-square test."
+   ],
+   [
+    "Results",
+    "Intention to adopt DHIs varied across countries, with the highest in the Netherlands. Two clusters emerged. Cluster 1, the 'balanced hesitant' group (n = 104), showed mixed intentions (38% positive, 40% neutral, 21% negative). Barriers included low performance expectancy and limited digital skills (both p < 0.05). Cluster 2, the 'enthusiastic' group (n = 128), demonstrated strong adoption intentions, with 84% positive intention. Enablers included low effort expectancy and complex disease (p < 0.01). Across both clusters, performance expectancy predicted intention."
+   ],
+   [
+    "Conclusions",
+    "Digital health adoption among COPD patients is shaped by psychosocial and digital skill profiles. Hesitant users benefit from expectation-based information about DHIs, digital literacy training and peer support. Enthusiasts require ease of integration. Performance expectancy is a consistent driver of adoption, whereas country-specific factors should guide strategies."
+   ]
+  ]
+ },
+ "10.7717/peerj.18297": {
+  "lic": "CC BY 4.0",
+  "src": "PeerJ",
+  "sec": [
+   [
+    "Background",
+    "Suboptimal medication adherence among individuals with diabetes presents a significant challenge in low-income nations. Growing evidence demonstrates the effectiveness of text messaging interventions to enhance medication adherence. This study assesses the intention to use Short Messaging Service (SMS) based reminder services in promoting drug adherence among diabetic patients and associated factors in Addis Ababa, Ethiopia."
+   ],
+   [
+    "Methods",
+    "An institution-based cross-sectional study was conducted from February 06, 2023, to March 27, 2023, in Addis Ababa, Ethiopia. A sample of 351 patients was selected using systematic random sampling. Structured questionnaires were used for data collection. Binary and multivariable logistic regression models were used to analyze the association between intention to use SMS reminders to promote drug adherence among individuals with diabetes and related factors."
+   ],
+   [
+    "Results",
+    "A total of 333 respondents, with a 94.87% response rate, were interviewed for this study. The majority of respondents, 66.4 % (95% CI [61.9–71.2]), expressed an intention to use SMS-based reminder services to promote their drug adherence. Age < 45 years (AOR = 5.73, 95% CI [2.07–15.73]), higher educational level (AOR = 3.03, 95% CI [1.16–7.90]), type of diabetes (AOR = 3.71, 95% CI [1.16–7.90]), oral medication users (AOR = 2.99, 95% CI [1.42–6.32]), SMS as a preferred medium for communication (AOR = 2.86, 95% CI [1.17–7.00]) were deemed to be important variables linked to intention to use SMS reminders to promote drug adherence among individuals with diabetes."
+   ],
+   [
+    "Conclusion",
+    "The findings suggest the majority of individuals with diabetes have intention to use SMS reminders to enhance adherence. This result indicates the potential for utilization of SMS reminders to enhance adherence to diabetic medications. Furthermore, the findings highlight the importance of tailored interventions that take into account patient characteristics and preferences as factors that influence intention when designing such an intervention."
+   ]
+  ]
+ },
+ "10.64898/2026.11.10.26367772": {
+  "lic": "CC BY 4.0",
+  "src": "medRxiv",
+  "sec": [
+   [
+    "",
+    "Diabetic retinopathy is a leading cause of preventable blindness. Because it is asymptomatic until substantial damage has occurred, periodic retinal examination is essential for early detection. Evidence on uptake where eye services are co-located with diabetes care in Ethiopia is lacking. This study assessed the prevalence of, and factors associated with, adequate diabetic retinopathy screening practice among adults with diabetes attending Menelik II Comprehensive Specialized Hospital, Addis Ababa."
+   ],
+   [
+    "",
+    "We conducted an institution-based cross-sectional study from December 2023 to February 2024 among adults with type 1 or type 2 diabetes on follow-up for at least three months, selected by systematic random sampling and interviewed with a structured questionnaire. Knowledge and attitude were classified using a modified Bloom's cut-off of 80%, and screening practice as adequate when at least two of three recommended practices were met. Factors associated with adequate practice were identified using multivariable logistic regression."
+   ],
+   [
+    "",
+    "Of 404 patients approached, 371 were interviewed and included in the analysis (response rate 91.8%). Adequate screening practice was found in 139 participants (37.5%, 95% confidence interval [CI] 32.7–42.5); 62.0% had adequate knowledge and 72.8% a favorable attitude. Adequate practice was associated with adequate knowledge (adjusted odds ratio [AOR] 5.10, 95% CI 2.81–9.25), a known eye disorder (AOR 3.96, 95% CI 2.11–7.43), higher education (AOR 3.82, 95% CI 1.33–10.95), age 41–65 years (AOR 3.15, 95% CI 1.10–9.03) and being married (AOR 1.73, 95% CI 1.01–2.97). Cost, lack of time and travel distance were the most commonly reported barriers."
+   ],
+   [
+    "",
+    "Fewer than four in ten adults with diabetes underwent retinal examination at the recommended frequency despite on-site specialist eye care. The strong association with existing eye disorders suggests that examination is often prompted by ocular problems rather than undertaken for prevention. Strengthening patient education during diabetes follow-up and a direct referral pathway to on-site eye services may improve uptake."
+   ]
+  ]
+ },
+ "10.1101/2025.10.19.25338328": {
+  "lic": "CC BY 4.0",
+  "src": "medRxiv",
+  "sec": [
+   [
+    "Background",
+    "Group antenatal care promotes positive maternal health outcomes. We consider a health-equity perspective and ask whether group antenatal care at the health-post level in the rural Amhara region of Ethiopia can offer equal practicality and efficacy in elevating maternal health outcomes across socio-economic and educational levels."
+   ],
+   [
+    "Methods",
+    "Secondary analysis of a stepped-wedge trial was conducted in 36 health-posts in 2021–2023. Randomization of the order of the intervention introduction was done at the health-center level. Multivariable generalized estimating equation regression models were applied to analyze the two primary outcomes of at least four antenatal care visits and facility delivery, while exploring whether mothers' wealth level and mothers' education status as equity variables are associated with the outcomes through an interaction effect."
+   ],
+   [
+    "Results",
+    "Mothers in G-ANC in the middle wealth class had 82% lower odds of attending at least four ANC visits (OR = 0.18; 95% CI = [0.09, 0.34]; p < 0.001), compared to the low wealth class. Mothers in G-ANC in the high wealth class had 92% lower odds of attending at least four ANC visits (OR = 0.08; 95% CI = [0.02, 0.32]; p < 0.001), compared to the low wealth class. The intervention appeared more effective among mothers with formal education, who had over twice the odds of completing ANC visits compared to their counterparts with no schooling, though the association was marginally non-significant (OR = 2.36; 95% CI = [0.98–5.70]; p = 0.057). The interactions between the intervention and equity variables for facility delivery were non-significant."
+   ],
+   [
+    "Conclusion",
+    "Poorer mothers in G-ANC significantly benefitted more than those in higher wealth classes. It was less effective among mothers with no education, but not statistically significant. No effect was found of wealth or education on facility delivery."
+   ]
+  ]
+ },
+ "10.1101/2025.08.07.25333264": {
+  "lic": "CC BY 4.0",
+  "src": "medRxiv",
+  "sec": [
+   [
+    "Background",
+    "Despite the World Health Organization's recommendation of offering women the option to have a birth companion of their choice, implementation of this recommendation remains limited in low- and middle-income countries, including Ethiopia, Kenya, and Nigeria. This study assessed if a tailored set of programmatic interventions targeting common barriers to birth companionship could increase the proportion of women giving birth with a companion."
+   ],
+   [
+    "Methods",
+    "In this cluster-randomized trial, 12 facilities in Ethiopia, 24 facilities across Machakos and Muranga counties in Kenya, and 24 facilities in Kano and Nasarawa states in Nigeria were randomized (3:1) to intervention and control arms (ClinicalTrials.gov NCT05565196). The intervention was introduced over a period of two months and was evaluated after 12 additional months of implementation. We enrolled women having vaginal births. Data were collected at baseline, quarterly, and one year, using a facility survey and qualitative interviews with women, birth companions, health workers, and unit managers. We used a cluster-weighted chi-square test to compare intervention and control arms with respect to the primary outcome, which was the proportion of women accompanied in the facility by a companion during labor, birth, and postnatal periods. Difference-in-difference analysis was also done."
+   ],
+   [
+    "Findings",
+    "1,475 women in Ethiopia, 1,496 in Machakos and 1,521 in Muranga Counties of Kenya and 1,644 in Kano and 1,249 in Nasarawa states of Nigeria were recruited. At end-line, primary outcome increased in intervention arm by 38% points (95% CI = 12–66, p = 0.009) in Ethiopia, 15% points (95% CI = 7–26, p = 0.002) in Muranga, 9% points in Machakos (95% CI = −1–20, p = 0.077), 51% (95% CI = 9–93, p = 0.018) points in Kano state, and 53% points in Nasarawa state (95% CI = 11–96, 0.014)."
+   ],
+   [
+    "Interpretation",
+    "A tailored interventions reduced barriers to women having continuous companionship in facilities during labor, birth, and the postnatal period and has potential for use in a range of facility types and settings aiming to increase client-centered intrapartum care."
+   ]
+  ]
+ }
+};
+
 const PHOTOS = [
   { id: "iscoms-award", title: "Best Oral Abstract Award in Public Health", meta: "ISCOMS 2025, Groningen, Netherlands",
     note: "Receiving the award for my presentation of the group antenatal care cluster randomized trial at the International Student Congress of (bio)Medical Sciences." },
@@ -1258,6 +1699,7 @@ const CERTS = [
   const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
   const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   const bold = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+  const reduce = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
 
   /* ---------- Tabs (pages) ---------- */
   const HAS_WRITING = Array.isArray(WRITING) && WRITING.length > 0;
@@ -1283,6 +1725,7 @@ const CERTS = [
     const bar = $('.tabs');
     if (active && bar.scrollWidth > bar.clientWidth) bar.scrollTo({ left: active.offsetLeft - 20, behavior: 'smooth' });
     if (toTop) window.scrollTo(0, 0);
+    if (window.__progress) window.__progress();
     track(id);
   }
 
@@ -1383,6 +1826,31 @@ const CERTS = [
 
   /* ---------- Publications ---------- */
   const pubList = $('#pubList');
+  const CHEV = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+  const absId = doi => 'abs-' + doi.replace(/[^a-z0-9]/gi, '-');
+  function absBtn(doi) {
+    const a = ABSTRACTS[doi]; if (!a) return '';
+    return '<button class="abs-btn" type="button" aria-expanded="false" aria-controls="' + absId(doi) + '">' + (a.lic === 'summary' ? 'Summary' : 'Abstract') + ' ' + CHEV + '</button>';
+  }
+  function absPanel(doi) {
+    const a = ABSTRACTS[doi]; if (!a) return '';
+    const body = a.sec.map(s => (s[0] ? '<h5>' + esc(s[0]) + '</h5>' : '') + '<p>' + esc(s[1]) + '</p>').join('');
+    const lic = a.lic === 'summary'
+      ? 'Summary of the published abstract. The full abstract is on the <a href="https://doi.org/' + esc(doi) + '" target="_blank" rel="noopener">journal website</a>.'
+      : 'Abstract reproduced from ' + esc(a.src) + ' under a ' + esc(a.lic) + ' licence. <a href="https://doi.org/' + esc(doi) + '" target="_blank" rel="noopener">Read the full text</a>.';
+    return '<div class="abs" id="' + absId(doi) + '"><div><div class="abs-body">' + body + '<p class="lic">' + lic + '</p></div></div></div>';
+  }
+  function setAbs(btn, open) {
+    const panel = document.getElementById(btn.getAttribute('aria-controls'));
+    if (!panel) return;
+    btn.setAttribute('aria-expanded', String(open));
+    panel.classList.toggle('open', open);
+    panel.inert = !open;
+  }
+  document.addEventListener('click', e => {
+    const b = e.target.closest('.abs-btn');
+    if (b) setAbs(b, b.getAttribute('aria-expanded') !== 'true');
+  });
   function citation(p) {
     return p.authors.replace(/\*\*/g, '') + ' (' + p.year + '). ' + p.title + '. ' + p.journal + (p.details ? ', ' + p.details : '') + '. https://doi.org/' + p.doi;
   }
@@ -1393,41 +1861,60 @@ const CERTS = [
       '<h3 class="year">' + y + '</h3><ul class="pubs">' +
       list.filter(p => p.year === y).map(p => {
         const i = PUBLICATIONS.indexOf(p);
-        return '<li class="pub"><p class="ptitle">' + esc(p.title) + (p.first ? '<span class="first">First author</span>' : '') + '</p>' +
+        return '<li class="pub" data-doi="' + esc(p.doi) + '"><p class="ptitle">' + esc(p.title) + (p.first ? '<span class="first">First author</span>' : '') + '</p>' +
           '<p class="auth">' + bold(p.authors) + '</p>' +
           (p.note ? '<p class="auth">' + bold(p.note) + '</p>' : '') +
           '<p class="venue"><i>' + esc(p.journal) + '</i>' + (p.details ? ', ' + esc(p.details) : '') + '</p>' +
-          '<div class="pactions">' +
+          '<div class="pactions">' + absBtn(p.doi) +
             '<a href="https://doi.org/' + esc(p.doi) + '" target="_blank" rel="noopener">Read article</a>' +
             (p.pmc ? '<a href="https://pmc.ncbi.nlm.nih.gov/articles/' + esc(p.pmc) + '/" target="_blank" rel="noopener">PubMed Central</a>' : '') +
             '<button class="link-btn" type="button" data-cite="' + i + '">Copy citation</button>' +
             (p.project ? '<button class="link-btn" type="button" data-project="' + esc(p.project) + '">Related project</button>' : '') +
-          '</div></li>';
+          '</div>' + absPanel(p.doi) + '</li>';
       }).join('') + '</ul>'
     ).join('');
   }
-  const firstCount = PUBLICATIONS.filter(p => p.first).length;
-  const yrs = PUBLICATIONS.map(p => p.year);
-  $('#pubStats').innerHTML =
-    '<div class="stat"><b>' + PUBLICATIONS.length + '</b><span>Peer-reviewed articles</span></div>' +
-    '<div class="stat"><b>' + firstCount + '</b><span>As first author</span></div>' +
-    '<div class="stat"><b>' + Math.min(...yrs) + '–' + Math.max(...yrs) + '</b><span>Publication years</span></div>';
   const pubChips = $$('#pubFilters .chip');
   pubChips.forEach(c => c.addEventListener('click', () => {
     pubChips.forEach(x => x.setAttribute('aria-pressed', String(x === c)));
     renderPubs(c.dataset.p);
+    syncAll();
   }));
   renderPubs('all');
 
   $('#preprintList').innerHTML = PREPRINTS.map(p =>
-    '<li class="pub"><p class="ptitle">' + esc(p.title) + '</p>' +
+    '<li class="pub" data-doi="' + esc(p.doi) + '"><p class="ptitle">' + esc(p.title) + '</p>' +
       '<p class="auth">' + bold(p.authors) + '</p>' +
       '<p class="venue"><i>' + esc(p.server) + '</i> preprint, ' + p.year + '</p>' +
-      '<div class="pactions">' +
+      '<div class="pactions">' + absBtn(p.doi) +
         '<a href="https://doi.org/' + esc(p.doi) + '" target="_blank" rel="noopener">Read preprint</a>' +
         (p.project ? '<button class="link-btn" type="button" data-project="' + esc(p.project) + '">Related project</button>' : '') +
-      '</div></li>'
+      '</div>' + absPanel(p.doi) + '</li>'
   ).join('');
+  const absAll = $('#absAll');
+  function syncAll() {
+    const on = absAll.getAttribute('aria-pressed') === 'true';
+    $$('.abs-btn').forEach(b => setAbs(b, on));
+  }
+  absAll.addEventListener('click', () => {
+    const on = absAll.getAttribute('aria-pressed') !== 'true';
+    absAll.setAttribute('aria-pressed', String(on));
+    absAll.textContent = on ? 'Hide all abstracts' : 'Show all abstracts';
+    syncAll();
+  });
+  syncAll();
+
+  /* Open a paper's abstract from anywhere on the site (flip cards) */
+  function goAbstract(doi) {
+    navigate('publications', () => {
+      if (!$('.pub[data-doi="' + doi + '"]')) { const all = $('#pubFilters .chip[data-p="all"]'); if (all) all.click(); }
+      const li = $('.pub[data-doi="' + doi + '"]'); if (!li) return;
+      const b = $('.abs-btn', li); if (b) setAbs(b, true);
+      li.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+      li.classList.add('flash'); setTimeout(() => li.classList.remove('flash'), 1600);
+    });
+  }
+  document.addEventListener('click', e => { const a = e.target.closest('[data-abstract]'); if (a) goAbstract(a.dataset.abstract); });
   if (!PREPRINTS.length) $('#preprintBlock').hidden = true;
 
   $('#miniPubs').innerHTML = PUBLICATIONS.slice(0, 3).map(p =>
@@ -1519,7 +2006,6 @@ const CERTS = [
   } else $('#writeFilters').hidden = true;
 
   /* ---------- Motion: reveal on scroll and counting figures ---------- */
-  const reduce = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
   function countUp(el) {
     const to = +el.dataset.count, suf = el.dataset.suffix || '';
     if (reduce || !to) { el.textContent = to + suf; return; }
@@ -1536,8 +2022,76 @@ const CERTS = [
   }), { threshold: 0.12, rootMargin: '0px 0px -40px 0px' }) : null;
   const watch = el => { el.classList.add('rv'); if (io) io.observe(el); else reveal(el); };
 
-  if (!reduce) $$('.about-grid, #home .block:not(#findings), .fcard, .proj, .tcard, .wlist .witem').forEach(watch);
-  else $$('.fcard').forEach(reveal);
+  if (!reduce) $$('.about-grid, #home .block:not(#findings), .flip, .proj, .tcard, .wlist .witem').forEach(watch);
+  else $$('.flip').forEach(reveal);
+
+  /* ---------- Flip cards (Selected studies) ---------- */
+  const flips = $$('[data-flip]');
+  const canHover = !!(window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches);
+  function setFlip(card, open, focus) {
+    card.classList.toggle('is-open', open);
+    const front = $('.front', card), back = $('.back', card), btn = $('.flip-btn', card);
+    btn.setAttribute('aria-expanded', String(open));
+    if (open) { back.removeAttribute('inert'); front.setAttribute('inert', ''); }
+    else { front.removeAttribute('inert'); back.setAttribute('inert', ''); }
+    if (focus) setTimeout(() => { (open ? $('.blinks a, .bproj', back) : btn).focus({ preventScroll: true }); }, reduce ? 0 : 380);
+  }
+  flips.forEach(card => {
+    $('.front', card).addEventListener('click', () => {
+      flips.forEach(o => { if (o !== card && o.classList.contains('is-open')) setFlip(o, false); });
+      setFlip(card, true, true);
+    });
+    $('.flip-close', card).addEventListener('click', () => setFlip(card, false, true));
+    card.addEventListener('keydown', e => { if (e.key === 'Escape' && card.classList.contains('is-open')) setFlip(card, false, true); });
+    if (canHover && !reduce) {
+      card.addEventListener('pointermove', e => {
+        const r = card.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+        const dir = card.classList.contains('is-open') ? -1 : 1;
+        card.classList.add('tilting');
+        card.style.setProperty('--ry', ((x - .5) * 10 * dir).toFixed(2) + 'deg');
+        card.style.setProperty('--rx', ((.5 - y) * 8).toFixed(2) + 'deg');
+        card.style.setProperty('--mx', (x * 100).toFixed(1) + '%');
+        card.style.setProperty('--my', (y * 100).toFixed(1) + '%');
+      });
+      card.addEventListener('pointerleave', () => { card.classList.remove('tilting'); card.style.setProperty('--rx', '0deg'); card.style.setProperty('--ry', '0deg'); });
+      $('.front', card).addEventListener('click', () => card.classList.remove('tilting'));
+      $('.flip-close', card).addEventListener('click', () => card.classList.remove('tilting'));
+    }
+  });
+  document.addEventListener('click', e => { if (!e.target.closest('[data-flip]')) flips.forEach(c => { if (c.classList.contains('is-open')) setFlip(c, false); }); });
+
+  /* Spotlight on research-area tiles */
+  if (canHover) $$('.theme').forEach(t => t.addEventListener('pointermove', e => {
+    const r = t.getBoundingClientRect();
+    t.style.setProperty('--mx', (e.clientX - r.left) + 'px'); t.style.setProperty('--my', (e.clientY - r.top) + 'px');
+  }));
+
+  /* ---------- Press ripple on buttons ---------- */
+  const RIPPLE = '.btn, .chip, .link-btn, .theme, .subtab, .flip-btn, .babs, .bproj, .flip-close, .abs-btn, .abs-all, .vbtn, .gitem, .citem, .side button';
+  document.addEventListener('pointerdown', e => {
+    if (reduce || e.button > 0) return;
+    const el = e.target.closest(RIPPLE); if (!el) return;
+    const host = el.classList.contains('flip-btn') ? el.closest('.face') : el;
+    const r = host.getBoundingClientRect(), size = Math.max(r.width, r.height) * 2.2;
+    const s = document.createElement('span');
+    s.className = 'ripple';
+    s.style.width = s.style.height = size + 'px';
+    s.style.left = (e.clientX - r.left) + 'px'; s.style.top = (e.clientY - r.top) + 'px';
+    if (host.classList.contains('front')) s.style.color = 'var(--gold)';
+    host.appendChild(s);
+    setTimeout(() => s.remove(), 650);
+  });
+
+  /* ---------- Scroll progress line ---------- */
+  const bar = $('#progress');
+  if (bar) {
+    let ticking = false;
+    const upd = () => { const h = document.documentElement.scrollHeight - innerHeight; bar.style.transform = 'scaleX(' + (h > 0 ? Math.min(1, scrollY / h) : 0) + ')'; ticking = false; };
+    addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(upd); } }, { passive: true });
+    addEventListener('resize', upd); upd();
+    window.__progress = upd;
+  }
+
 
   /* Hero background: a slowly shifting ridgeline of distribution curves,
      which also reads as a highland skyline. Purely decorative. */
